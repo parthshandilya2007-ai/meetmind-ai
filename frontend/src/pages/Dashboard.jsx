@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Activity,
   AlertTriangle,
   Bot,
   Calendar,
@@ -9,7 +8,6 @@ import {
   Check,
   Clock,
   ExternalLink,
-  Mail,
   Sparkles,
   Users,
   Video,
@@ -170,9 +168,8 @@ export function Dashboard({ refreshKey, onOpenClarify }) {
         </div>
       </div>
 
-      <div className="grid-main-side">
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Pending Approvals */}
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
+        {/* Pending Approvals */}
           <div className="card">
             <div className="card-header">
               <h2 className="card-title">
@@ -294,105 +291,6 @@ export function Dashboard({ refreshKey, onOpenClarify }) {
               )}
             </div>
           </div>
-        </div>
-
-        {/* Right column */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 18 }}>
-          {/* Connected Services */}
-          <div className="card">
-            <div className="card-header">
-              <h2 className="card-title">
-                <Activity size={17} color="#7c3aed" />
-                Agent & Services Status
-              </h2>
-              <Link to="/connected-accounts" style={{ fontSize: 12.5, fontWeight: 600 }}>
-                Manage
-              </Link>
-            </div>
-            <div className="card-body" style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
-              {[
-                { label: 'MongoDB Database', ok: services.mongodb_connected, okText: 'Connected', offText: 'Offline' },
-                { label: 'Gemini AI Engine', ok: services.gemini_configured, okText: 'Configured', offText: 'API Key Missing' },
-                { label: 'Gmail API', ok: services.gmail_connected, okText: 'Connected', offText: 'Not Connected' },
-                { label: 'Google Calendar', ok: services.calendar_connected, okText: 'Connected', offText: 'Not Connected' },
-                { label: 'Pub/Sub Push Watch', ok: services.pubsub_watch_active, okText: 'Active', offText: 'Inactive' },
-              ].map((s) => (
-                <div
-                  key={s.label}
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    fontSize: 13.5,
-                  }}
-                >
-                  <span style={{ color: '#334155', fontWeight: 500 }}>{s.label}</span>
-                  <span className={`badge ${s.ok ? 'badge-green' : 'badge-gray'}`}>
-                    {s.ok ? s.okText : s.offText}
-                  </span>
-                </div>
-              ))}
-              <div
-                style={{
-                  marginTop: 4,
-                  paddingTop: 12,
-                  borderTop: '1px solid #e5e7ef',
-                  display: 'flex',
-                  justifyContent: 'space-between',
-                  fontSize: 13,
-                }}
-              >
-                <span style={{ color: '#64748b' }}>Automation Mode</span>
-                <span className="badge badge-purple">{services.automation_mode || 'approval'}</span>
-              </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: 13 }}>
-                <span style={{ color: '#64748b' }}>Emails Analyzed</span>
-                <strong>{stats.emails_processed_count ?? 0}</strong>
-              </div>
-            </div>
-          </div>
-
-          {/* Recent Detected Requests */}
-          <div className="card">
-            <div className="card-header">
-              <h2 className="card-title">
-                <Mail size={17} color="#7c3aed" />
-                Recent Activity Log
-              </h2>
-            </div>
-            <div className="card-body">
-              {summary?.recent_logs?.length ? (
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 11 }}>
-                  {summary.recent_logs.map((log) => (
-                    <div
-                      key={log.id}
-                      style={{
-                        fontSize: 12.8,
-                        borderLeft: `3px solid ${
-                          log.status === 'error'
-                            ? '#dc2626'
-                            : log.status === 'warning'
-                            ? '#d97706'
-                            : '#7c3aed'
-                        }`,
-                        paddingLeft: 10,
-                      }}
-                    >
-                      <div style={{ color: '#1e293b', lineHeight: 1.4 }}>{log.message}</div>
-                      <div style={{ fontSize: 11.5, color: '#64748b', marginTop: 2 }}>
-                        {new Date(log.created_at).toLocaleString()}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              ) : (
-                <div className="empty-state" style={{ padding: '20px 10px' }}>
-                  <p>No automation events logged yet.</p>
-                </div>
-              )}
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

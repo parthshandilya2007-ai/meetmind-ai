@@ -2,15 +2,19 @@ const API_BASE = import.meta.env.VITE_API_BASE_URL || '';
 
 const TOKEN_KEY = 'meetmind_access_token';
 
+// Clear any legacy persistent token so sessions only live for the current tab.
+localStorage.removeItem(TOKEN_KEY);
+
 export function getToken() {
-  return localStorage.getItem(TOKEN_KEY);
+  return sessionStorage.getItem(TOKEN_KEY);
 }
 
 export function setToken(token) {
+  localStorage.removeItem(TOKEN_KEY);
   if (token) {
-    localStorage.setItem(TOKEN_KEY, token);
+    sessionStorage.setItem(TOKEN_KEY, token);
   } else {
-    localStorage.removeItem(TOKEN_KEY);
+    sessionStorage.removeItem(TOKEN_KEY);
   }
 }
 
