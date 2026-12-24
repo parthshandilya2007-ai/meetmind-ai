@@ -1,114 +1,172 @@
-# MeetMind AI — Intelligent Automatic Meeting Scheduler
+# 🧠 MeetMind AI
 
-MeetMind AI is a full-stack AI-powered meeting assistant built with **React + Vite**, **FastAPI**, **MongoDB**, **Google Gemini AI (`google-genai`)**, **Gmail API**, **Google Calendar API**, **Google Meet generation**, and **Google Cloud Pub/Sub**.
+### AI-powered meeting scheduler with Google Calendar integration
 
-## Project Structure
+![React](https://img.shields.io/badge/React-18-61DAFB?logo=react&logoColor=black)
+![Vite](https://img.shields.io/badge/Vite-6-646CFF?logo=vite&logoColor=white)
+![FastAPI](https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-Atlas-47A248?logo=mongodb&logoColor=white)
+![Gemini](https://img.shields.io/badge/Google-Gemini-8E75B2?logo=googlegemini&logoColor=white)
+
+**[🌐 Live App](https://meetmind-ai-zeta.vercel.app)** · **[⚙️ API Docs](https://meetmind-ai-backend-5wiu.onrender.com/docs)**
+
+> Google account connection is currently limited to approved test users. The first request may be slow while the server wakes up.
+
+---
+
+## 📌 Overview
+
+MeetMind AI turns a plain-English request into a calendar event. Describe the meeting, review it, approve it, and it is saved in the app and added to Google Calendar.
+
+## ✨ Features
+
+| Area | Capabilities |
+|---|---|
+| 🤖 AI assistant | Natural language chat and meeting detail extraction with Gemini |
+| 📅 Scheduling | Availability lookup, approve, reject, clarify, reschedule, cancel |
+| 🔄 Google Calendar | Event creation, sync and Google Meet links |
+| 📧 Gmail | Inbox sync and email analysis for meeting requests |
+| 📊 Workspace | Dashboard, upcoming meetings, history, email activity, automation settings |
+| 🔐 Security | JWT sessions, scrypt password hashing, encrypted Google tokens |
+
+## 🏗️ Architecture
+
+```mermaid
+flowchart LR
+    U([User]) --> F["React + Vite<br/>Vercel"]
+    F -->|REST + JWT| B["FastAPI<br/>Render"]
+    B --> DB[("MongoDB Atlas")]
+    B --> AI["Google Gemini"]
+    B --> CAL["Calendar API"]
+    B --> GM["Gmail API"]
+    PS["Pub/Sub (optional)"] -.->|push notifications| B
+```
+
+## 🔁 Scheduling Workflow
+
+```mermaid
+sequenceDiagram
+    actor U as User
+    participant F as Frontend
+    participant B as Backend
+    participant G as Gemini
+    participant C as Google Calendar
+    participant D as MongoDB
+    U->>F: Describe a meeting
+    F->>B: Send chat message
+    B->>G: Extract details
+    G-->>B: Title, time, attendees
+    B->>D: Save pending meeting
+    B-->>F: Ask for approval
+    U->>F: Approve
+    F->>B: Approve meeting
+    B->>C: Create event and Meet link
+    B->>D: Update meeting status
+    B-->>F: Confirmation
+```
+
+## 🛠️ Tech Stack
+
+| Layer | Technology |
+|---|---|
+| Frontend | React 18, Vite 6, React Router, Lucide icons |
+| Backend | Python, FastAPI, Uvicorn, Pydantic |
+| Database | MongoDB Atlas (PyMongo) |
+| AI | Google Gemini (`google-genai`) |
+| Auth | JWT, Google OAuth 2.0 |
+| Integrations | Google Calendar, Gmail, Cloud Pub/Sub |
+| Hosting | Vercel (frontend), Render (backend) |
+
+## 📂 Project Structure
 
 ```text
 meetmind-ai/
 ├── backend/
 │   ├── app/
-│   │   ├── main.py
-│   │   ├── core/          # config.py, security.py (JWT, scrypt, Fernet encryption)
-│   │   ├── database/      # mongodb.py (PyMongo manager & indexes)
-│   │   ├── schemas/       # user.py, meeting.py, integration.py
-│   │   ├── services/      # gemini_service.py, gmail_service.py, calendar_service.py, scheduling_service.py
-│   │   ├── agent/         # meeting_agent.py, tools.py
-│   │   ├── routes/        # auth.py, meetings.py, gmail.py, calendar.py, webhooks.py
-│   │   ├── workers/       # email_worker.py (Pub/Sub processing, watch renewal, backup sync)
-│   │   └── utils/         # datetime_utils.py (Asia/Kolkata timezone helpers)
-│   ├── tests/
-│   ├── requirements.txt
-│   └── .env.example
-├── frontend/
-│   ├── src/
-│   │   ├── components/    # Layout, AuthPage, MeetingModal, StatusBadge
-│   │   ├── context/       # AuthContext, ToastContext
-│   │   ├── pages/         # All 8 dashboard pages
-│   │   └── services/api.js
-│   ├── package.json
-│   └── vite.config.js
-├── .gitignore
-└── README.md
+│   │   ├── agent/      # AI meeting agent and tools
+│   │   ├── core/       # Configuration and security
+│   │   ├── database/   # MongoDB connection
+│   │   ├── routes/     # API endpoints
+│   │   ├── schemas/    # Data models
+│   │   ├── services/   # Gemini, Gmail, Calendar, scheduling
+│   │   ├── workers/    # Background tasks
+│   │   └── main.py
+│   └── tests/
+└── frontend/
+    └── src/            # components, context, pages, services
 ```
 
-## Quick Start (Local Development)
+## 🚀 Getting Started
 
-### 1. Configure Backend Environment
+**You need:** Python, Node.js, a MongoDB database, a Gemini API key and a Google Cloud OAuth client with the Gmail and Calendar APIs enabled.
+
+```bash
+git clone https://github.com/parthshandilya2007-ai/meetmind-ai.git
+cd meetmind-ai
+```
+
+**Backend** (Windows PowerShell)
 
 ```powershell
-cd d:\Projects\meetmind-ai\backend
+cd backend
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+pip install -r requirements.txt
+Copy-Item .env.example .env   # then fill in your values
+uvicorn app.main:app --reload --port 8000
+```
+
+**Frontend** (second terminal)
+
+```powershell
+cd frontend
+npm install
 Copy-Item .env.example .env
-```
-
-Open `backend/.env` and configure:
-
-- **Security keys** (required):
-  ```powershell
-  # Generate JWT_SECRET_KEY
-  .\.venv\Scripts\python.exe -c "import secrets; print(secrets.token_urlsafe(48))"
-  # Generate TOKEN_ENCRYPTION_KEY (Fernet)
-  .\.venv\Scripts\python.exe -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
-  ```
-- **MongoDB** (required for accounts, meetings, logs):
-  - `MONGODB_URI` — MongoDB Atlas connection string (`mongodb+srv://...`) or local `mongodb://localhost:27017`
-  - `MONGODB_DB_NAME` — defaults to `meetmind_ai`
-- **Google Gemini AI** (required for structured extraction & AI chat):
-  - `GEMINI_API_KEY` — from Google AI Studio
-  - `GEMINI_MODEL` — defaults to `gemini-3.5-flash-lite`
-- **Google OAuth 2.0** (required for Gmail & Google Calendar integrations):
-  - `GOOGLE_CLIENT_ID`
-  - `GOOGLE_CLIENT_SECRET`
-  - `GOOGLE_REDIRECT_URI=http://localhost:8000/api/auth/google/callback`
-  - In Google Cloud Console, enable **Gmail API** and **Google Calendar API**, and add the redirect URI above.
-- **Google Cloud Pub/Sub** (required for push Gmail notifications):
-  - `GOOGLE_CLOUD_PROJECT_ID`
-  - `GMAIL_PUBSUB_TOPIC=projects/<PROJECT_ID>/topics/<TOPIC_NAME>`
-  - `PUBSUB_VERIFICATION_TOKEN` — random secret token expected on `/api/webhooks/gmail/pubsub?token=<TOKEN>` (or header `X-MeetMind-Token`)
-
-### 2. Run Backend
-
-```powershell
-cd d:\Projects\meetmind-ai\backend
-.\.venv\Scripts\uvicorn.exe app.main:app --reload --port 8000
-```
-
-- API Health: `http://localhost:8000/api/health`
-- Interactive OpenAPI docs: `http://localhost:8000/docs`
-
-### 3. Run Frontend
-
-```powershell
-cd d:\Projects\meetmind-ai\frontend
 npm run dev
 ```
 
-- App URL: `http://localhost:5173` (proxies `/api` to `http://localhost:8000`)
+## 🔑 Environment Variables
 
-### 4. Run Backend Tests
+| Variable | Purpose |
+|---|---|
+| `MONGODB_URI`, `MONGODB_DB_NAME` | Database |
+| `JWT_SECRET_KEY` | Signs login tokens |
+| `TOKEN_ENCRYPTION_KEY` | Encrypts Google tokens. Keep it stable |
+| `GEMINI_API_KEY`, `GEMINI_MODEL` | AI model |
+| `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` | Google OAuth |
+| `FRONTEND_URL` | Allowed frontend address |
+| `VITE_API_BASE_URL` | Backend address (frontend) |
 
-```powershell
-cd d:\Projects\meetmind-ai\backend
-.\.venv\Scripts\pytest.exe -v
+See the `.env.example` files for the full list. Never commit `.env`.
+
+## 📡 Main API Endpoints
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/auth/register`, `/api/auth/login` | Accounts |
+| GET | `/api/auth/google/url` | Start Google connection |
+| POST | `/api/agent/chat` | Talk to the assistant |
+| GET | `/api/meetings` | List meetings |
+| POST | `/api/meetings/{id}/approve` | Approve a meeting |
+| POST | `/api/meetings/{id}/reschedule` | Reschedule |
+| POST | `/api/meetings/{id}/cancel` | Cancel |
+| GET | `/api/calendar/availability` | Check availability |
+| POST | `/api/calendar/sync` | Sync with Google Calendar |
+| GET | `/api/health` | Service status |
+
+## 🧪 Tests
+
+```bash
+cd backend
+pytest
 ```
 
-## Dashboard Pages
+## 🔭 Roadmap
 
-1. **Dashboard** — Today's meetings, upcoming count, pending approvals, conflicts, connected service health, and recent activity logs.
-2. **AI Chat Assistant** — Natural-language scheduling, availability queries, rescheduling, cancellation, and structured Gemini JSON inspection.
-3. **Upcoming Meetings** — Filterable list with approve/reject, clarify missing details, reschedule, edit, conflict resolution slots, Google Meet links, and cancel.
-4. **Calendar** — Interactive monthly calendar with Google Calendar sync and click-to-add/edit events.
-5. **Email Activity** — Processed Gmail log, manual backup sync, and Gemini Email Analyzer test form.
-6. **Connected Accounts** — Google OAuth 2.0 connect/disconnect, Gmail Pub/Sub watch setup/refresh, and environment readiness status.
-7. **Automation Settings** — Switch between **Approval** (default), **Automatic**, and **Hybrid** modes, timezone, working hours, buffer minutes, trusted domains, and safety guardrails.
-8. **Meeting History** — Full meeting history table and automated action audit log.
+- [ ] Real-time Gmail notifications in production with Pub/Sub
+- [ ] Google OAuth app verification for public access
+- [ ] Screenshots and demo video
 
-## Security Highlights
+## 👤 Author
 
-- Passwords hashed with salted `scrypt` (stdlib `hashlib.scrypt` + constant-time `hmac.compare_digest`).
-- JWT session auth with strict per-user isolation on every MongoDB query.
-- Google OAuth tokens encrypted at rest using Fernet (`TOKEN_ENCRYPTION_KEY`).
-- Signed short-lived OAuth `state` tokens to prevent CSRF during Google OAuth callbacks.
-- Pub/Sub webhook protected via constant-time verification token check.
-- AI output sanitized before execution: hallucinated email addresses, invalid dates/times, and missing required fields are caught and flagged for clarification.
-- Approval mode is enabled by default for every new account.
+**Parth Shandilya** · [GitHub](https://github.com/parthshandilya2007-ai)
